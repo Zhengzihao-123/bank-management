@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bank.mapper.TransInfoMapper">
+
+    <resultMap id="transInfoMap" type="TransInfo">
+        <id column="tradeDate" property="tradeDate"/>
+        <id column="cardID" property="cardID"/>
+        <result column="tradeType" property="tradeType"/>
+        <result column="tradeMoney" property="tradeMoney"/>
+        <result column="machine" property="machine"/>
+        <result column="remark" property="remark"/>
+        <result column="customerName" property="customerName"/>
+    </resultMap>
+
+    <!-- 按卡号查交易 -->
+    <select id="findByCardID" resultMap="transInfoMap">
+        SELECT t.*, cu.customerName
+        FROM transInfo t
+        JOIN cardInfo c ON t.cardID = c.cardID
+        JOIN customer cu ON c.customerID = cu.customerID
+        WHERE t.cardID = #{cardID}
+        ORDER BY t.tradeDate DESC
+    </select>
+
+    <!-- 所有交易 -->
+    <select id="findAllWithCustomer" resultMap="transInfoMap">
+        SELECT t.*, cu.customerName
+        FROM transInfo t
+        JOIN cardInfo c ON t.cardID = c.cardID
+        JOIN customer cu ON c.customerID = cu.customerID
+        ORDER BY t.tradeDate DESC
+    </select>
+
+    <!-- 插入交易 -->
+    <insert id="insert">
+        INSERT INTO transInfo (tradeDate, cardID, tradeType, tradeMoney, machine, remark)
+        VALUES (NOW(3), #{cardID}, #{tradeType}, #{tradeMoney}, #{machine}, #{remark})
+    </insert>
+
+    <!-- 本月交易金额最高的卡 -->
+    <select id="findMonthTopCard" resultType="java.util.Map">
+        SELECT t.cardID, cu.customerName, SUM(t.tradeMoney) AS totalAmount
+        FROM transInfo t
+        JOIN cardInfo c ON t.cardID = c.cardID
+        JOIN customer cu ON c.customerID = cu.customerID
+        WHERE MONTH(t.tradeDate) = MONTH(CURDATE())
+          AND YEAR(t.tradeDate) = YEAR(CURDATE())
+        GROUP BY t.cardID
+        ORDER BY totalAmount DESC
+        LIMIT 1
+    </select>
+
+    <!-- 资金流通统计（存储过程） -->
+    <select id="callStatistics" statementType="CALLABLE">
+        {call proc_statistics(
+            #{circulation, mode=OUT, jdbcType=DOUBLE},
+            #{profit,      mode=OUT, jdbcType=DOUBLE}
+        )}
+    </select>
+
+</mapper>

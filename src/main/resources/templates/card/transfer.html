@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>转账 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <h3 class="text-info mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="me-1" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M11.5 15a.5.5 0 0 0 .5-.5V3.707l2.146 2.147a.5.5 0 0 0 .708-.708l-3-3a.5.5 0 0 0-.708 0l-3 3a.5.5 0 0 0 .708.708L10 3.707V14.5a.5.5 0 0 0 .5.5z"/>
+            <path fill-rule="evenodd" d="M4.5 1a.5.5 0 0 0-.5.5v10.793l-2.146-2.147a.5.5 0 0 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L5 12.293V1.5a.5.5 0 0 0-.5-.5z"/>
+        </svg>
+        转账
+    </h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form id="transferForm" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">转出卡号 <span class="text-danger">*</span></label>
+                    <input type="text" name="fromCardID" class="form-control" required placeholder="6227 2666 XXXX XXXX">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">转入卡号 <span class="text-danger">*</span></label>
+                    <input type="text" name="toCardID" class="form-control" required placeholder="6227 2666 XXXX XXXX">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">转账金额 <span class="text-danger">*</span></label>
+                    <input type="number" name="amount" class="form-control" required min="0.01" step="0.01">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">密码 <span class="text-danger">*</span></label>
+                    <input type="password" name="password" class="form-control" required maxlength="6" placeholder="6位数字密码">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">终端机编号</label>
+                    <input type="text" name="machine" class="form-control" value="0000" maxlength="4">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-info text-white">确认转账</button>
+                    <button type="reset" class="btn btn-outline-secondary ms-2">重置</button>
+                </div>
+            </form>
+            <div id="transferResult" class="alert d-none mt-3"></div>
+        </div>
+<script>
+    $('#transferForm').submit(function(e) {
+        e.preventDefault();
+        var btn = $(this).find('button[type="submit"]').prop('disabled', true);
+        var $result = $('#transferResult').removeClass('d-none alert-success alert-danger');
+        $.post('/card/transfer', $(this).serialize(), function(res) {
+            if (res.success) {
+                $result.addClass('alert-success').text('转账成功！');
+            } else {
+                $result.addClass('alert-danger').text('转账失败：' + res.msg);
+                btn.prop('disabled', false);
+            }
+        });
+    });
+</script>
+    </div>
+</div>
+</body>
+</html>

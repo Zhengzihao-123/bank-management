@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>首页 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+
+    <!-- 页面标题 -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="me-2" viewBox="0 0 16 16">
+                <path d="M8 3.5a.5.5 0 0 0-1 0V4H4.5a.5.5 0 0 0 0 1H7v9h1v-9h2.5a.5.5 0 0 0 0-1H8v-.5z"/>
+            </svg>
+            业务概览
+        </h2>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary border-2">
+                <div class="card-body text-center py-4">
+                    <h3 class="text-primary fw-bold" th:text="${#lists.size(cardList)}">0</h3>
+                    <p class="text-muted mb-0">银行卡总数</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success border-2">
+                <div class="card-body text-center py-4">
+                    <h3 class="text-success fw-bold" th:text="${#lists.size(cardList)}">0</h3>
+                    <p class="text-muted mb-0">客户总数</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-warning border-2">
+                <div class="card-body text-center py-4">
+                    <h3 class="text-warning fw-bold" th:text="${#lists.size(cardList)}">0</h3>
+                    <p class="text-muted mb-0">正常卡</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger border-2">
+                <div class="card-body text-center py-4">
+                    <h3 class="text-danger fw-bold">0</h3>
+                    <p class="text-muted mb-0">挂失卡</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 快捷操作 -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">快捷操作</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-2">
+                <div class="col-auto">
+                    <a th:href="@{/card/toDeposit}" class="btn btn-outline-primary">存款</a>
+                </div>
+                <div class="col-auto">
+                    <a th:href="@{/card/toWithdraw}" class="btn btn-outline-warning">取款</a>
+                </div>
+                <div class="col-auto">
+                    <a th:href="@{/card/toTransfer}" class="btn btn-outline-info">转账</a>
+                </div>
+                <div class="col-auto">
+                    <a th:href="@{/card/toOpenCard}" class="btn btn-outline-success">办理新卡</a>
+                </div>
+                <div class="col-auto">
+                    <a th:href="@{/report/statistics}" class="btn btn-outline-secondary">统计报表</a>
+                </div>
+                <div class="col-auto">
+                    <a th:href="@{/report/lowBalance}" class="btn btn-outline-danger">催款提醒</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 最近卡信息列表 -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">银行卡列表</h5>
+            <a th:href="@{/card/query}" class="btn btn-sm btn-primary">查询详情</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>卡号</th>
+                            <th>户名</th>
+                            <th>存款类型</th>
+                            <th>余额</th>
+                            <th>状态</th>
+                            <th>开户日期</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="card : ${cardList}">
+                            <td><code th:text="${card.cardID}">6227 2666 XXXX XXXX</code></td>
+                            <td th:text="${card.customerName}">姓名</td>
+                            <td th:text="${card.savingName}">活期</td>
+                            <td class="fw-bold" th:text="${#numbers.formatDecimal(card.balance, 1, 2)}">0.00</td>
+                            <td>
+                                <span th:if="${card.isReportLoss == '否'}" class="badge bg-success">正常</span>
+                                <span th:unless="${card.isReportLoss == '否'}" class="badge bg-danger">挂失</span>
+                            </td>
+                            <td th:text="${#dates.format(card.openDate, 'yyyy-MM-dd HH:mm')}">2026-07-03</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

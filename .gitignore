@@ -1,0 +1,10 @@
+target/
+*.jar
+*.class
+*.log
+*.iml
+.idea/
+.DS_Store
+check_db.bat
+fix_collation.bat
+run_debug_sp.bat

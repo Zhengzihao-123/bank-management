@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>卡信息查询 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <h3 class="text-primary mb-4">卡信息查询</h3>
+
+    <!-- 查询表单 -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="post" class="row g-3" th:action="@{/card/query}">
+                <div class="col-md-6">
+                    <label class="form-label">输入卡号 <span class="text-danger">*</span></label>
+                    <input type="text" name="cardID" class="form-control" required
+                           placeholder="6227 2666 XXXX XXXX">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">查询</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 查询结果 -->
+    <div class="card shadow-sm" th:if="${card != null}">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">卡详情</h5>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <table class="table table-bordered">
+                        <tr><th class="table-light" style="width:30%">卡号</th><td><code th:text="${card.cardID}">6227 2666 XXXX XXXX</code></td></tr>
+                        <tr><th class="table-light">户名</th><td th:text="${card.customerName}">张三</td></tr>
+                        <tr><th class="table-light">存款类型</th><td th:text="${card.savingName}">活期</td></tr>
+                        <tr><th class="table-light">货币</th><td th:text="${card.curID}">RMB</td></tr>
+                        <tr><th class="table-light">余额</th><td class="fw-bold text-success" th:text="${#numbers.formatDecimal(card.balance, 1, 2)}">0.00</td></tr>
+                        <tr><th class="table-light">状态</th>
+                            <td>
+                                <span th:if="${card.isReportLoss == '否'}" class="badge bg-success">正常</span>
+                                <span th:unless="${card.isReportLoss == '否'}" class="badge bg-danger">已挂失</span>
+                            </td>
+                        </tr>
+                        <tr><th class="table-light">开户日期</th><td th:text="${#dates.format(card.openDate, 'yyyy-MM-dd HH:mm')}">2026-07-03</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/card/toDeposit}" class="btn btn-primary">存款</a>
+                <a th:href="@{/card/toWithdraw}" class="btn btn-warning">取款</a>
+                <a th:href="@{/card/toTransfer}" class="btn btn-info">转账</a>
+                <a th:href="@{/card/toChangePwd}" class="btn btn-outline-secondary">改密</a>
+                <a th:href="@{/card/toReportLoss}" class="btn btn-outline-danger">挂失</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

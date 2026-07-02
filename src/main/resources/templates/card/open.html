@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>办理新卡 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <h3 class="text-primary mb-4">办理新卡</h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form id="openCardForm" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">客户编号 <span class="text-danger">*</span></label>
+                    <input type="number" name="customerID" class="form-control" required
+                           th:value="${param.customerID != null ? param.customerID[0] : ''}"
+                           placeholder="输入客户编号">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">存款类型 <span class="text-danger">*</span></label>
+                    <select name="savingID" class="form-select" required>
+                        <option value="">-- 请选择 --</option>
+                        <option th:each="st : ${savingTypes}"
+                                th:value="${st.savingID}"
+                                th:text="${st.savingName}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">开户金额 <span class="text-danger">*</span></label>
+                    <input type="number" name="openMoney" class="form-control" required min="1" step="0.01" value="100">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">提交办卡</button>
+                    <button type="reset" class="btn btn-outline-secondary ms-2">重置</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        $('#openCardForm').submit(function(e) {
+            e.preventDefault();
+            var btn = $(this).find('button[type="submit"]').prop('disabled', true);
+            $.post('/card/openCard', $(this).serialize(), function(res) {
+                if (res.success) {
+                    alert('办卡成功！新卡号：' + res.cardID);
+                    window.location.href = '/card/query';
+                } else {
+                    alert('办卡失败');
+                    btn.prop('disabled', false);
+                }
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>修改密码 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <h3 class="text-secondary mb-4">修改密码</h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form id="changePwdForm" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">卡号 <span class="text-danger">*</span></label>
+                    <input type="text" name="cardID" class="form-control" required placeholder="6227 2666 XXXX XXXX">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">原密码 <span class="text-danger">*</span></label>
+                    <input type="password" name="oldPassword" class="form-control" required maxlength="6" placeholder="6位数字密码">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">新密码 <span class="text-danger">*</span></label>
+                    <input type="password" name="newPassword" class="form-control" required maxlength="6" placeholder="6位数字密码">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-secondary">确认修改</button>
+                    <button type="reset" class="btn btn-outline-secondary ms-2">重置</button>
+                </div>
+            </form>
+            <div id="pwdResult" class="alert d-none mt-3"></div>
+        </div>
+<script>
+    $('#changePwdForm').submit(function(e) {
+        e.preventDefault();
+        var btn = $(this).find('button[type="submit"]').prop('disabled', true);
+        var $result = $('#pwdResult').removeClass('d-none alert-success alert-danger');
+        $.post('/card/changePwd', $(this).serialize(), function(res) {
+            if (res.success) {
+                $result.addClass('alert-success').text('密码修改成功！');
+            } else {
+                $result.addClass('alert-danger').text('修改失败：' + res.msg);
+                btn.prop('disabled', false);
+            }
+        });
+    });
+</script>
+    </div>
+</div>
+</body>
+</html>

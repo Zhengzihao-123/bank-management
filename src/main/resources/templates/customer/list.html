@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>客户列表 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="text-primary">客户列表</h3>
+        <a th:href="@{/customer/open}" class="btn btn-primary">开户登记</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>姓名</th>
+                            <th>身份证号</th>
+                            <th>联系电话</th>
+                            <th>地址</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c, stat : ${customers}">
+                            <td th:text="${stat.count}">1</td>
+                            <td class="fw-bold" th:text="${c.customerName}">张三</td>
+                            <td><code th:text="${c.pid}">130101196012213211</code></td>
+                            <td th:text="${c.telephone}">010-65453214</td>
+                            <td th:text="${c.address}">北京</td>
+                            <td>
+                                <a th:href="@{/card/toOpenCard(customerID=${c.customerID})}"
+                                   class="btn btn-sm btn-outline-primary">办卡</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

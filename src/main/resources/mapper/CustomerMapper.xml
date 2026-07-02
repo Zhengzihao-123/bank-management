@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bank.mapper.CustomerMapper">
+
+    <resultMap id="customerMap" type="Customer">
+        <id column="customerID" property="customerID"/>
+        <result column="customerName" property="customerName"/>
+        <result column="PID" property="pid"/>
+        <result column="telephone" property="telephone"/>
+        <result column="address" property="address"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="customerMap">
+        SELECT * FROM customer ORDER BY customerID
+    </select>
+
+    <select id="findById" resultMap="customerMap">
+        SELECT * FROM customer WHERE customerID = #{customerID}
+    </select>
+
+    <select id="findByPid" resultMap="customerMap">
+        SELECT * FROM customer WHERE PID = #{pid}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="customerID">
+        INSERT INTO customer (customerName, PID, telephone, address)
+        VALUES (#{customerName}, #{pid}, #{telephone}, #{address})
+    </insert>
+
+</mapper>

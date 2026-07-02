@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>挂失 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <h3 class="text-danger mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="me-1" viewBox="0 0 16 16">
+            <path d="M11 1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V7a2 2 0 0 1 2-2h1a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-2z"/>
+        </svg>
+        银行卡挂失
+    </h3>
+
+    <div class="alert alert-warning">
+        <strong>注意：</strong>挂失后该卡将无法进行存款、取款、转账操作。如需恢复，请联系柜台。
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form id="reportLossForm" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">卡号 <span class="text-danger">*</span></label>
+                    <input type="text" name="cardID" class="form-control" required placeholder="6227 2666 XXXX XXXX">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-danger">确认挂失</button>
+                    <button type="reset" class="btn btn-outline-secondary ms-2">重置</button>
+                </div>
+            </form>
+            <div id="lossResult" class="alert d-none mt-3"></div>
+        </div>
+<script>
+    $('#reportLossForm').submit(function(e) {
+        e.preventDefault();
+        if (!confirm('确定要挂失该卡吗？')) return;
+        var btn = $(this).find('button[type="submit"]').prop('disabled', true);
+        var $result = $('#lossResult').removeClass('d-none alert-success alert-danger');
+        $.post('/card/reportLoss', $(this).serialize(), function(res) {
+            if (res.success) {
+                $result.addClass('alert-success').text('挂失成功！');
+            } else {
+                $result.addClass('alert-danger').text('挂失失败：' + res.msg);
+                btn.prop('disabled', false);
+            }
+        });
+    });
+</script>
+    </div>
+</div>
+</body>
+</html>

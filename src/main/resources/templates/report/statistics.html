@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>资金流通与盈利统计 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <h3 class="text-primary mb-4">资金流通与盈利结算</h3>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card border-primary border-3 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <h5 class="text-muted mb-3">资金流通金额</h5>
+                    <h2 class="text-primary fw-bold" th:text="${#numbers.formatDecimal(data.circulation, 1, 2)} + ' 元'">0.00 元</h2>
+                    <small class="text-muted">总存入 - 总支取</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-success border-3 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <h5 class="text-muted mb-3">盈利结算</h5>
+                    <h2 class="text-success fw-bold" th:text="${#numbers.formatDecimal(data.profit, 1, 2)} + ' 元'">0.00 元</h2>
+                    <small class="text-muted">总支取×0.008 - 总存入×0.003</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <strong>计算公式：</strong><br>
+        资金流通金额 = 总存入 - 总支取<br>
+        盈利结算 = 总支取 × 0.008 - 总存入 × 0.003
+    </div>
+</div>
+</body>
+</html>

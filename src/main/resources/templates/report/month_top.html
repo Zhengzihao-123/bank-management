@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>月交易最高卡 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <h3 class="text-primary mb-4">本月交易金额最高的卡</h3>
+
+    <div class="card shadow-sm" th:if="${data != null}">
+        <div class="card-body text-center py-5">
+            <h5 class="text-muted mb-3">本月交易总金额最高</h5>
+            <h2 class="text-primary fw-bold" th:text="${#numbers.formatDecimal(data.totalAmount, 1, 2)} + ' 元'">0.00 元</h2>
+            <p class="mb-1">
+                <strong>卡号：</strong><code th:text="${data.cardID}">6227 2666 XXXX XXXX</code>
+            </p>
+            <p class="mb-0">
+                <strong>户名：</strong><span th:text="${data.customerName}">张三</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="alert alert-warning mt-3" th:if="${data == null}">
+        本月暂无交易记录。
+    </div>
+</div>
+</body>
+</html>

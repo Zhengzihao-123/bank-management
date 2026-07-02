@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>挂失客户 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <h3 class="text-danger mb-4">挂失客户信息</h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>客户编号</th>
+                            <th>姓名</th>
+                            <th>身份证号</th>
+                            <th>联系电话</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${list}">
+                            <td th:text="${item.customerID}">1</td>
+                            <td th:text="${item.customerName}">张三</td>
+                            <td><code th:text="${item.PID}">130101196012213211</code></td>
+                            <td th:text="${item.telephone}">010-65453214</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(list)}">
+                            <td colspan="4" class="text-center text-muted py-3">暂无挂失客户</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

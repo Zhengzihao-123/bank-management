@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>本周开户 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="text-primary">本周开户信息</h3>
+        <span class="badge bg-primary fs-6">本周</span>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>卡号</th>
+                            <th>户名</th>
+                            <th>开户日期</th>
+                            <th>余额</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${list}">
+                            <td><code th:text="${item.cardID}">6227 2666 XXXX XXXX</code></td>
+                            <td th:text="${item.customerName}">张三</td>
+                            <td th:text="${item.openDate}">2026-07-03</td>
+                            <td class="fw-bold" th:text="${#numbers.formatDecimal(item.balance, 1, 2)}">0.00</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(list)}">
+                            <td colspan="4" class="text-center text-muted py-3">本周暂无新开户</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bank.mapper.CardInfoMapper">
+
+    <resultMap id="cardInfoMap" type="CardInfo">
+        <id column="cardID" property="cardID"/>
+        <result column="curID" property="curID"/>
+        <result column="savingID" property="savingID"/>
+        <result column="openDate" property="openDate"/>
+        <result column="openMoney" property="openMoney"/>
+        <result column="balance" property="balance"/>
+        <result column="password" property="password"/>
+        <result column="isReportLoss" property="isReportLoss"/>
+        <result column="customerID" property="customerID"/>
+        <result column="customerName" property="customerName"/>
+        <result column="savingName" property="savingName"/>
+    </resultMap>
+
+    <!-- 查询单张卡（含客户名、存款类型名） -->
+    <select id="findByCardID" resultMap="cardInfoMap">
+        SELECT c.*, cu.customerName, s.savingName
+        FROM cardInfo c
+        JOIN customer cu ON c.customerID = cu.customerID
+        JOIN savingType s ON c.savingID = s.savingID
+        WHERE c.cardID = #{cardID}
+    </select>
+
+    <!-- 查询所有卡 -->
+    <select id="findAllWithCustomer" resultMap="cardInfoMap">
+        SELECT c.*, cu.customerName, s.savingName
+        FROM cardInfo c
+        JOIN customer cu ON c.customerID = cu.customerID
+        JOIN savingType s ON c.savingID = s.savingID
+        ORDER BY c.openDate DESC
+    </select>
+
+    <!-- 开户 -->
+    <insert id="insert">
+        INSERT INTO cardInfo (cardID, savingID, openMoney, balance, customerID)
+        VALUES (#{cardID}, #{savingID}, #{openMoney}, #{openMoney}, #{customerID})
+    </insert>
+
+    <!-- 修改密码 -->
+    <update id="updatePassword">
+        UPDATE cardInfo SET password = #{password}
+        WHERE cardID = #{cardID}
+    </update>
+
+    <!-- 挂失 -->
+    <update id="updateReportLoss">
+        UPDATE cardInfo SET isReportLoss = #{isReportLoss}
+        WHERE cardID = #{cardID}
+    </update>
+
+    <!-- 本周开户 -->
+    <select id="findWeeklyNewCards" resultType="java.util.Map">
+        SELECT c.cardID, cu.customerName, c.openDate, c.balance
+        FROM cardInfo c
+        JOIN customer cu ON c.customerID = cu.customerID
+        WHERE YEARWEEK(c.openDate, 1) = YEARWEEK(CURDATE(), 1)
+    </select>
+
+    <!-- 挂失客户 -->
+    <select id="findLostCustomers" resultType="java.util.Map">
+        SELECT cu.customerID, cu.customerName, cu.PID, cu.telephone
+        FROM customer cu
+        JOIN cardInfo c ON cu.customerID = c.customerID
+        WHERE c.isReportLoss = '是'
+    </select>
+
+    <!-- 催款提醒（余额<200） -->
+    <select id="findLowBalance" resultType="java.util.Map">
+        SELECT cu.customerID, cu.customerName, cu.telephone, c.cardID, c.balance
+        FROM customer cu
+        JOIN cardInfo c ON cu.customerID = c.customerID
+        WHERE c.balance &lt; 200
+    </select>
+
+    <!-- ============================================ -->
+    <!-- 存储过程调用（CALLABLE）                      -->
+    <!-- ============================================ -->
+
+    <!-- 存款/取款 -->
+    <select id="callDepositWithdraw" statementType="CALLABLE">
+        {call proc_deposit_withdraw(
+            #{cardID,     mode=IN,  jdbcType=CHAR},
+            #{password,   mode=IN,  jdbcType=CHAR},
+            #{tradeMoney, mode=IN,  jdbcType=DOUBLE},
+            #{tradeType,  mode=IN,  jdbcType=CHAR},
+            #{machine,    mode=IN,  jdbcType=CHAR},
+            #{result,     mode=OUT, jdbcType=VARCHAR}
+        )}
+    </select>
+
+    <!-- 转账 -->
+    <select id="callTransfer" statementType="CALLABLE">
+        {call proc_transfer(
+            #{fromCardID, mode=IN,  jdbcType=CHAR},
+            #{toCardID,   mode=IN,  jdbcType=CHAR},
+            #{amount,     mode=IN,  jdbcType=DOUBLE},
+            #{password,   mode=IN,  jdbcType=CHAR},
+            #{machine,    mode=IN,  jdbcType=CHAR},
+            #{result,     mode=OUT, jdbcType=VARCHAR}
+        )}
+    </select>
+
+    <!-- 生成卡号 -->
+    <select id="callGenerateCardID" statementType="CALLABLE">
+        {call proc_generate_cardid(
+            #{cardID, mode=OUT, jdbcType=CHAR}
+        )}
+    </select>
+
+</mapper>

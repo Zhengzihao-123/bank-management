@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      th:replace="~{layout :: layout(content=~{:: .content})}">
+<head>
+    <title>开户登记 - 银行业务管理系统</title>
+</head>
+<body>
+<div class="content">
+    <h3 class="text-primary mb-4">开户登记</h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form id="openForm" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                    <input type="text" name="customerName" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">身份证号 <span class="text-danger">*</span></label>
+                    <input type="text" name="pid" class="form-control" required maxlength="18" placeholder="18位身份证号">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">联系电话 <span class="text-danger">*</span></label>
+                    <input type="text" name="telephone" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">地址</label>
+                    <input type="text" name="address" class="form-control">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">提交开户</button>
+                    <button type="reset" class="btn btn-outline-secondary ms-2">重置</button>
+                </div>
+            </form>
+        </div>
+<script th:inline="javascript">
+    $('#openForm').submit(function(e) {
+        e.preventDefault();
+        var btn = $(this).find('button[type="submit"]').prop('disabled', true);
+        $.post('/customer/open', $(this).serialize(), function(res) {
+            if (res.success) {
+                alert('开户成功！客户编号：' + res.customerID);
+                window.location.href = '/card/toOpenCard?customerID=' + res.customerID;
+            } else {
+                alert('开户失败：' + res.msg);
+                btn.prop('disabled', false);
+            }
+        });
+    });
+</script>
+    </div>
+</div>
+</body>
+</html>

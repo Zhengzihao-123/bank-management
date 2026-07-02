@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bank.mapper.SavingTypeMapper">
+
+    <resultMap id="savingTypeMap" type="SavingType">
+        <id column="savingID" property="savingID"/>
+        <result column="savingName" property="savingName"/>
+        <result column="descript" property="descript"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="savingTypeMap">
+        SELECT * FROM savingType ORDER BY savingID
+    </select>
+
+    <select id="findById" resultMap="savingTypeMap">
+        SELECT * FROM savingType WHERE savingID = #{savingID}
+    </select>
+
+</mapper>
